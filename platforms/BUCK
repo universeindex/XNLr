@@ -1,0 +1,4 @@
+#platform(
+    #name = "draconic_platform",
+    #cxx_toolchain = "//toolchains:draconic_toolchain"
+    #)

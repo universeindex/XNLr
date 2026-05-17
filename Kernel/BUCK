@@ -1,0 +1,43 @@
+config_setting(
+    name = "BuildProfileDebug",
+    values = {
+        "build.profile": "dbg",
+    },
+)
+
+config_setting(
+    name = "BuildProfileDebugOpt",
+    values = {
+        "build.profile": "dbg-opt",
+    },
+)
+
+config_setting(
+    name = "BuildProfileRelease",
+    values = {
+        "build.profile": "rel",
+    },
+)
+
+filegroup(
+    name = "LinkerScript",
+    srcs = ["linker.lds"],
+)
+
+cxx_binary(
+    name = "Kernel",
+    executable_name = "xnlrkrnl.elf",
+    srcs = glob(["Source/**/*.S", "Source/**/*.c", "Source/**/*.cpp"]),
+    include_directories = ["Include"],
+    linker_flags = ["-Wl,-T$(location :LinkerScript)/linker.lds"],
+    preprocessor_flags =
+        select({
+            ":BuildProfileDebug": ["-Og", "-g"],
+            ":BuildProfileDebugOpt": ["-O2", "-g"],
+            ":BuildProfileRelease": ["-O3", "-fomit-frame-pointer"],
+            "DEFAULT": []
+        }),
+    libraries = ["root//:limine", "root//:multiboot", "root//Kernel/Include:KernelHeaders"],
+    deps = ["root//:limine", "root//:multiboot", "root//Kernel/Include:KernelHeaders"],
+    visibility = ["PUBLIC"],
+)

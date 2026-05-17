@@ -1,0 +1,145 @@
+#load("@prelude//cxx.bzl", "cxx_toolchain")
+#load("@prelude//toolchains:system_toolchain.bzl", "system_binary")
+load("@prelude//toolchains:cxx.bzl", "system_cxx_toolchain")
+load("@prelude//toolchains:python.bzl", "system_python_bootstrap_toolchain")
+load("@prelude//toolchains:genrule.bzl", "system_genrule_toolchain")
+
+#system_binary(
+#    name = "gcc",
+#    executable = "Meta/bin/cc",
+#)
+#
+#system_binary(
+#    name = "gxx",
+#    executable = "Meta/bin/c++",
+#)
+#
+#system_binary(
+#    name = "ar",
+#    executable = "Meta/bin/ar",
+#)
+#
+#system_binary(
+#    name = "ld",
+#    executable = "Meta/bin/ld",
+#)
+#
+#system_binary(
+#    name = "as",
+#    executable = "Meta/bin/as",
+#)
+#
+#system_binary(
+#    name = "nm",
+#    executable = "Meta/bin/nm",
+#)
+#
+#system_binary(
+#    name = "strip",
+#    executable = "Meta/bin/strip",
+#)
+#
+#system_binary(
+#    name = "objcopy",
+#    executable = "Meta/bin/objcopy",
+#)
+#
+#cxx_toolchain(
+#    name = "draconic_toolchain",
+#
+#    c_compiler = ":cc",
+#    cxx_compiler = ":c++",
+#    assembler = ":as",
+#    asm_compiler = ":as",
+#    archiver = ":ar",
+#    archiver_type = "gnu",
+#    linker = ":ld",
+#    linker_type = "gnu",
+#    nm = ":nm",
+#    strip = ":strip",
+#    objcopy_for_shared_library_interface = ":objcopy",
+#
+#    visibility = ["PUBLIC"],
+#)
+#
+#toolchain_alias(
+#    name = "cxx",
+#    actual = "root//toolchains:draconic_toolchain",
+#)
+
+system_cxx_toolchain(
+    name = "cxx",
+    archiver = "Meta/bin/ar",
+    c_flags = [
+        "-Wall",
+        "-Wextra",
+        "-std=gnu23",
+        "-ffreestanding",
+        "-fno-stack-protector",
+        "-fno-stack-check",
+        "-fno-lto",
+        "-fno-PIC",
+        "-fno-pic",
+        "-fno-pie",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-m64",
+        "-march=x86-64",
+        "-mabi=sysv",
+        "-mno-80387",
+        "-mno-mmx",
+        "-mno-sse",
+        "-mno-sse2",
+        "-mno-red-zone",
+        "-mcmodel=kernel"
+    ],
+    compiler = "Meta/bin/cc",
+    compiler_type = "gcc",
+    cxx_compiler = "Meta/bin/c++",
+    cxx_flags = [
+        "-Wall",
+        "-Wextra",
+        "-std=gnu++20",
+        "-ffreestanding",
+        "-fno-stack-protector",
+        "-fno-stack-check",
+        "-fno-lto",
+        "-fno-PIC",
+        "-fno-pic",
+        "-fno-pie",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-m64",
+        "-march=x86-64",
+        "-mabi=sysv",
+        "-mno-80387",
+        "-mno-mmx",
+        "-mno-sse",
+        "-mno-sse2",
+        "-mno-red-zone",
+        "-mcmodel=kernel"
+    ],
+    link_style = "static",
+    linker = "Meta/bin/c++",
+    link_flags = [
+        "-BMeta/bin",
+        "-fuse-ld=bfd",
+        "-nostdlib",
+        "-static",
+        "-no-pie",
+        #"-Wl,-m elf_x86_64",
+        "-Wl,-z max-page-size=0x1000",
+        "-Wl,--gc-sections",
+    ],
+    visibility = ["PUBLIC"],
+)
+
+system_python_bootstrap_toolchain(
+    name = "python_bootstrap",
+    visibility = ["PUBLIC"],
+)
+
+system_genrule_toolchain(
+    name = "genrule",
+    visibility = ["PUBLIC"],
+)
