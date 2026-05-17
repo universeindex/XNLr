@@ -12,10 +12,11 @@ also the name is a joke referencing XNU which stands for X Is Not Unix. this is 
 
 ## building
 
-1. Setup toolchain: `Meta/SetupToolchain.sh <bootstrap/system> <-bootstrap-gcc/llvm / -system-*>`
-2. Build: `Meta/Build.sh all`
-3. Run: `Meta/Run.sh`
+1. Setup toolchain: `Meta/SetupToolchain.sh bootstrap -bootstrap-gcc`
+2. Build: `Meta/Build.sh dbg/dbg-opt/rel`
+3. Create boot disk: `Meta/GenISO.sh`
+4. Run: `Meta/Run.sh`
 
-You can specify which components to build. `all` builds everything. Additionally, pass `-?` to any script to see usage info.
+This expects you to have QEMU installed to run the build. You can pass `-?` to any script to see its options and flags.
 
-You can launch QEMU with `Meta/Run.sh`.
+Currently this only supports building with GCC, but later will support using a system provided compiler and either GCC or Clang.
