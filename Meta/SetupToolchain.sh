@@ -121,41 +121,41 @@ if [ "$SOURCE" = "bootstrap" ]; then
 
         mkdir -p ${SCRIPT_DIR}/bin
 
-        #info "downloading binutils 2.45.1"
-        #wget "https://ftp.gnu.org/gnu/binutils/binutils-2.45.1.tar.xz" -O "${SCRIPT_DIR}/bin/binutils.tar.xz"
-        #tar -C "${SCRIPT_DIR}/bin" -xf "${SCRIPT_DIR}/bin/binutils.tar.xz"
-        #mv "${SCRIPT_DIR}/bin/binutils-2.45.1" "${SCRIPT_DIR}/bin/binutils-src"
-        #mkdir -p "${SCRIPT_DIR}/bin/binutils"
+        info "downloading binutils 2.45.1"
+        wget "https://ftp.gnu.org/gnu/binutils/binutils-2.46.0.tar.xz" -O "${SCRIPT_DIR}/bin/binutils.tar.xz"
+        tar -C "${SCRIPT_DIR}/bin" -xf "${SCRIPT_DIR}/bin/binutils.tar.xz"
+        mv "${SCRIPT_DIR}/bin/binutils-2.46.0" "${SCRIPT_DIR}/bin/binutils-src"
+        mkdir -p "${SCRIPT_DIR}/bin/binutils"
 
-        #info "downloading GCC 15.2.0 source code ..."
-        #wget "https://ftp.gnu.org/gnu/gcc/gcc-15.2.0/gcc-15.2.0.tar.xz" -O "${SCRIPT_DIR}/bin/gcc.tar.xz"
-        #tar -C "${SCRIPT_DIR}/bin" -xf "${SCRIPT_DIR}/bin/gcc.tar.xz"
-        #mv "${SCRIPT_DIR}/bin/gcc-15.2.0" "${SCRIPT_DIR}/bin/gcc-src"
-        #mkdir -p "${SCRIPT_DIR}/bin/gcc"
+        info "downloading GCC 15.2.0 source code ..."
+        wget "https://ftp.gnu.org/gnu/gcc/gcc-16.1.0/gcc-16.1.0.tar.xz" -O "${SCRIPT_DIR}/bin/gcc.tar.xz"
+        tar -C "${SCRIPT_DIR}/bin" -xf "${SCRIPT_DIR}/bin/gcc.tar.xz"
+        mv "${SCRIPT_DIR}/bin/gcc-16.1.0" "${SCRIPT_DIR}/bin/gcc-src"
+        mkdir -p "${SCRIPT_DIR}/bin/gcc"
 
-        #info "building binutils 2.45"
-        #cd "${SCRIPT_DIR}/bin/binutils-src"
-        #mkdir -p build
-        #cd build
-        #chmod +x ../configure
-        #../configure --target=x86_64-elf --prefix="${SCRIPT_DIR}/bin/binutils" --with-sysroot --disable-nls --disable-werror
-        #make -j$(nproc)
-        #make install -j$(nproc)
+        info "building binutils 2.45"
+        cd "${SCRIPT_DIR}/bin/binutils-src"
+        mkdir -p build
+        cd build
+        chmod +x ../configure
+        ../configure --target=x86_64-elf --prefix="${SCRIPT_DIR}/bin/binutils" --with-sysroot --disable-nls --disable-werror
+        make -j$(nproc)
+        make install -j$(nproc)
 
         PATH="${PATH}:${SCRIPT_DIR}/bin/binutils/bin"
 
-        #info "building GCC 15.2.0 ..."
-        #cd "${SCRIPT_DIR}/bin/gcc-src"
-        #mkdir -p build
-        #cd build
-        #chmod +x ../configure
-        #../configure --target=x86_64-elf --prefix="${SCRIPT_DIR}/bin/gcc" --disable-nls --enable-languages=c,c++ --without-headers --disable-hosted-libstdcxx
-        #make all-gcc -j$(nproc)
-        #make all-target-libgcc -j$(nproc)
-        #make all-target-libstdc++-v3 -j$(nproc)
-        #make install-gcc -j$(nproc)
-        #make install-target-libgcc -j$(nproc)
-        #make install-target-libstdc++-v3 -j$(nproc)
+        info "building GCC 15.2.0 ..."
+        cd "${SCRIPT_DIR}/bin/gcc-src"
+        mkdir -p build
+        cd build
+        chmod +x ../configure
+        ../configure --target=x86_64-elf --prefix="${SCRIPT_DIR}/bin/gcc" --disable-nls --enable-languages=c,c++ --without-headers --disable-hosted-libstdcxx
+        make all-target-libgcc -j$(nproc)
+        make all-target-libstdc++-v3 -j$(nproc)
+        make all-gcc -j$(nproc)
+        make install-target-libgcc -j$(nproc)
+        make install-target-libstdc++-v3 -j$(nproc)
+        make install-gcc -j$(nproc)
 
         info "setting symlinks ..."
         touch ${SCRIPT_DIR}/bin/cc

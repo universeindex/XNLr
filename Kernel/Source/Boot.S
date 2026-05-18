@@ -21,6 +21,7 @@
 # - transition to long mode and the 64-bit code segment
 # - jump to the kernel (residing in the mapped region of the higher half)
 
+# TODO consider using NASM instead because at&t syntax makes my eyes hurt but also i don't understand assembly at all so what do i actually care
 
 # Multiboot header
 
