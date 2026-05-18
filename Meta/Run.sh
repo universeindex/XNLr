@@ -126,4 +126,4 @@ if [ ! -e "$OVMF" ]; then
     err "could not find OVMF firmware code at '$OVMF'"
 fi
 
-$QEMU -m $MEM -smp $CPUS -drive file=${BOOT},format=${BOOT_FORMAT} -bios $OVMF
+$QEMU -m $MEM -smp $CPUS -drive file=${BOOT},format=${BOOT_FORMAT} -bios $OVMF -d cpu_reset

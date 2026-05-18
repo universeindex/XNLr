@@ -1,0 +1,7 @@
+---
+BasedOnStyle: Mozilla
+PointerAlignment: Left
+ColumnLimit: 120
+BreakBeforeBraces: Allman
+IndentWidth: 2
+BreakAfterReturnType: Automatic

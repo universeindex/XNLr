@@ -49,4 +49,4 @@ mformat -i ${IMG}@@1M
 mmd -i ${IMG}@@1M ::/EFI ::/EFI/BOOT
 mcopy -i ${IMG}@@1M ${SCRIPT_DIR}/../Vendor/limine/bin/BOOTX64.EFI ::/EFI/BOOT
 mcopy -i ${IMG}@@1M ${SCRIPT_DIR}/../limine.conf ::/EFI/BOOT
-mcopy -i ${IMG}@@1M $(find ${SCRIPT_DIR}/../buck-out -name "draconickrnl.elf") ::/
+mcopy -i ${IMG}@@1M $(find ${SCRIPT_DIR}/../buck-out -name "xnlrkrnl.elf") ::/
