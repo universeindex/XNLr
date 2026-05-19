@@ -1,9 +1,8 @@
 #pragma once
 
 #include <Kernel/MultibootData.hpp>
+#include <Kernel/SerialConsole.hpp>
 #include <multiboot.h>
-
-#if defined(__cplusplus)
 
 namespace XNLR
 {
@@ -18,15 +17,8 @@ public:
 
 private:
   const MultibootData multibootData;
+
+  SerialConsole serialConsole;
 };
 
 }
-
-extern "C"
-{
-#endif
-  void kinit(int mb_magic, struct multiboot_info* mb_info_ptr);
-
-#if defined(__cplusplus)
-}
-#endif

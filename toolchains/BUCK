@@ -4,69 +4,6 @@ load("@prelude//toolchains:cxx.bzl", "system_cxx_toolchain")
 load("@prelude//toolchains:python.bzl", "system_python_bootstrap_toolchain")
 load("@prelude//toolchains:genrule.bzl", "system_genrule_toolchain")
 
-#system_binary(
-#    name = "gcc",
-#    executable = "Meta/bin/cc",
-#)
-#
-#system_binary(
-#    name = "gxx",
-#    executable = "Meta/bin/c++",
-#)
-#
-#system_binary(
-#    name = "ar",
-#    executable = "Meta/bin/ar",
-#)
-#
-#system_binary(
-#    name = "ld",
-#    executable = "Meta/bin/ld",
-#)
-#
-#system_binary(
-#    name = "as",
-#    executable = "Meta/bin/as",
-#)
-#
-#system_binary(
-#    name = "nm",
-#    executable = "Meta/bin/nm",
-#)
-#
-#system_binary(
-#    name = "strip",
-#    executable = "Meta/bin/strip",
-#)
-#
-#system_binary(
-#    name = "objcopy",
-#    executable = "Meta/bin/objcopy",
-#)
-#
-#cxx_toolchain(
-#    name = "draconic_toolchain",
-#
-#    c_compiler = ":cc",
-#    cxx_compiler = ":c++",
-#    assembler = ":as",
-#    asm_compiler = ":as",
-#    archiver = ":ar",
-#    archiver_type = "gnu",
-#    linker = ":ld",
-#    linker_type = "gnu",
-#    nm = ":nm",
-#    strip = ":strip",
-#    objcopy_for_shared_library_interface = ":objcopy",
-#
-#    visibility = ["PUBLIC"],
-#)
-#
-#toolchain_alias(
-#    name = "cxx",
-#    actual = "root//toolchains:draconic_toolchain",
-#)
-
 system_cxx_toolchain(
     name = "cxx",
     archiver = "Meta/bin/ar",

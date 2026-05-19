@@ -20,14 +20,15 @@ usage() {
     echo -e "  ${BOLD_GREEN}system    ${RESET} Use a system provided toolchain (see -system-* flags)."
     echo -e "${RESET}"
     echo -e "${BOLD_YELLOW}Flags:${RESET}"
-    echo -e "  ${BOLD_GREEN}-?              ${RESET} Print this message."
-    echo -e "  ${BOLD_GREEN}-bootstrap-gcc  ${RESET} When <Source> is 'bootstrap', build GCC."
-    echo -e "  ${BOLD_GREEN}-bootstrap-llvm ${RESET} When <Source> is 'bootstrap', build LLVM."
-    echo -e "  ${BOLD_GREEN}-system-cc      ${RESET} When <Source> is 'system', set 'cc' executable path."
-    echo -e "  ${BOLD_GREEN}-system-cxx     ${RESET} When <Source> is 'system', set 'cxx' executable path."
-    echo -e "  ${BOLD_GREEN}-system-ld      ${RESET} When <Source> is 'system', set 'ld' executable path."
-    echo -e "  ${BOLD_GREEN}-system-as      ${RESET} When <Source> is 'system', set 'as' executable path."
-    echo -e "  ${BOLD_GREEN}-system-strip   ${RESET} When <Source> is 'system', set 'strip' executable path."
+    echo -e "  ${BOLD_GREEN}-?                   ${RESET} Print this message."
+    echo -e "  ${BOLD_GREEN}-bootstrap-gcc       ${RESET} When <Source> is 'bootstrap', build GCC."
+    echo -e "  ${BOLD_GREEN}-bootstrap-llvm      ${RESET} When <Source> is 'bootstrap', build LLVM."
+    echo -e "  ${BOLD_GREEN}-system-cc=<path>    ${RESET} When <Source> is 'system', set 'cc' executable path."
+    echo -e "  ${BOLD_GREEN}-system-cxx=<path>   ${RESET} When <Source> is 'system', set 'cxx' executable path."
+    echo -e "  ${BOLD_GREEN}-system-ld=<path>    ${RESET} When <Source> is 'system', set 'ld' executable path."
+    echo -e "  ${BOLD_GREEN}-system-as=<path>    ${RESET} When <Source> is 'system', set 'as' executable path."
+    echo -e "  ${BOLD_GREEN}-system-ar=<path>    ${RESET} When <Source> is 'system', set 'ar' executable path."
+    echo -e "  ${BOLD_GREEN}-system-strip=<path> ${RESET} When <Source> is 'system', set 'strip' executable path."
     echo -e "${RESET}"
     exit 0
 }
@@ -56,14 +57,63 @@ SYSTEM_CC="!"
 SYSTEM_CXX="!"
 SYSTEM_LD="!"
 SYSTEM_AS="!"
+SYSTEM_AR="!"
 SYSTEM_STRIP="!"
 
 case ${1:-!} in
     "bootstrap")
+        warn "You should use a cross-compiler provided by your system package manager whenever possible (x86_64-elf). You're likely to run into many headache inducing issues when bootstrapping one; for instance, if your compiler is older than the one being built, you will very likely experience unexplained compilation errors. Continue? [y/N]"
+        read -p "[y/N]: "
+        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+            info "ok"
+            exit 0
+        fi
         SOURCE="bootstrap"
         ;;
     "system")
         SOURCE="system"
+        ;;
+    -system-cc=* | "-system-cc")
+        IFS='=' read -r L R <<< "$i"
+        if [ "$R" = "" ]; then
+            err "Expected =<path> for flag -system-cc"
+        fi
+        SYSTEM_CC=$R
+        ;;
+    -system-cxx=* | "-system-cxx")
+        IFS='=' read -r L R <<< "$i"
+        if [ "$R" = "" ]; then
+            err "Expected =<path> for flag -system-cxx"
+        fi
+        SYSTEM_CXX=$R
+        ;;
+    -system-ld=* | "-system-ld")
+        IFS='=' read -r L R <<< "$i"
+        if [ "$R" = "" ]; then
+            err "Expected =<path> for flag -system-ld"
+        fi
+        SYSTEM_LD=$R
+        ;;
+    -system-as=* | "-system-as")
+        IFS='=' read -r L R <<< "$i"
+        if [ "$R" = "" ]; then
+            err "Expected =<path> for flag -system-as"
+        fi
+        SYSTEM_AS=$R
+        ;;
+    -system-ar=* | "-system-ar")
+        IFS='=' read -r L R <<< "$i"
+        if [ "$R" = "" ]; then
+            err "Expected =<path> for flag -system-ar"
+        fi
+        SYSTEM_AR=$R
+        ;;
+    -system-strip=* | "-system-strip")
+        IFS='=' read -r L R <<< "$i"
+        if [ "$R" = "" ]; then
+            err "Expected =<path> for flag -system-strip"
+        fi
+        SYSTEM_STRIP=$R
         ;;
     "-?")
         usage
@@ -101,15 +151,28 @@ for i in $*; do
     esac
 done
 
-if [ "$SOURCE" = "system" ]; then
-    err "system provided toolchain support todo"
-fi
+#if [ "$SOURCE" = "system" ]; then
+#    err "system provided toolchain support todo"
+#fi
 
 if [ "$BOOTSTRAP_TYPE" = "llvm" ]; then
     err "llvm bootstrapping wip"
 fi
 
 if [ "$SOURCE" = "bootstrap" ]; then
+    if [ "$(/bin/ls -A ${SCRIPT_DIR}/bin/toolchain-bootstrap)" ]; then
+        info "Meta/bin/toolchain-bootstrap/ is not empty. Are you sure you want to recompile the entire toolchain? (This will take a long time.)"
+        info "(this will rm -rf ${SCRIPT_DIR}/Meta/bin/toolchain-bootstrap/*)"
+        read -p "[y/N]: "
+
+        if [[ $REPLY =~ ^[Yy]$ ]]; then
+            rm -rf ${SCRIPT_DIR}/Meta/bin/toolchain-bootstrap/*
+        else
+            info "ok"
+            exit 0
+        fi
+    fi
+
     if [ "$BOOTSTRAP_TYPE" = "gcc" ]; then
         check_prog "cc"
         check_prog "c++"
@@ -200,4 +263,74 @@ if [ "$SOURCE" = "bootstrap" ]; then
 
         info "done!"
     fi
+elif [ "$SOURCE" = "system" ]; then
+    # try to locate the tools in path
+
+    set +e
+
+    if [ "$SYSTEM_CC" = "!" ]; then
+        SYSTEM_CC=$(which x86_64-elf-cc)
+        if [[ $? -ne 0 ]]; then
+            err "could not find a C compiler targetting x86_64-elf, please set '-system-cc=<path>'"
+        fi
+    fi
+    if [ "$SYSTEM_CXX" = "!" ]; then
+        SYSTEM_CXX=$(which x86_64-elf-c++)
+        if [[ $? -ne 0 ]]; then
+            err "could not find a C++ compiler targetting x86_64-elf, please set '-system-cxx=<path>'"
+        fi
+    fi
+    if [ "$SYSTEM_LD" = "!" ]; then
+        SYSTEM_LD=$(which x86_64-elf-ld)
+        if [[ $? -ne 0 ]]; then
+            err "could not find a linker targetting x86_64-elf, please set '-system-ld=<path>'"
+        fi
+    fi
+    if [ "$SYSTEM_AS" = "!" ]; then
+        SYSTEM_AS=$(which x86_64-elf-as)
+        if [[ $? -ne 0 ]]; then
+            err "could not find an assembler targetting x86_64-elf, please set '-system-as=<path>'"
+        fi
+    fi
+    if [ "$SYSTEM_AR" = "!" ]; then
+        SYSTEM_AR=$(which x86_64-elf-ar)
+        if [[ $? -ne 0 ]]; then
+            err "could not find an archiver targetting x86_64-elf, please set '-system-ar=<path>'"
+        fi
+    fi
+    if [ "$SYSTEM_STRIP" = "!" ]; then
+        SYSTEM_STRIP=$(which x86_64-elf-strip)
+        if [[ $? -ne 0 ]]; then
+            err "could not find a symbol stripper targetting x86_64-elf, please set '-system-strip=<path>'"
+        fi
+    fi
+
+    info "generating symlinks ..."
+
+    mkdir -p "${SCRIPT_DIR}/bin"
+
+    touch "${SCRIPT_DIR}/bin/cc"
+    touch "${SCRIPT_DIR}/bin/c++"
+    touch "${SCRIPT_DIR}/bin/ld"
+    touch "${SCRIPT_DIR}/bin/as"
+    touch "${SCRIPT_DIR}/bin/ar"
+    touch "${SCRIPT_DIR}/bin/strip"
+
+    rm "${SCRIPT_DIR}/bin/cc"
+    rm "${SCRIPT_DIR}/bin/c++"
+    rm "${SCRIPT_DIR}/bin/ld"
+    rm "${SCRIPT_DIR}/bin/as"
+    rm "${SCRIPT_DIR}/bin/ar"
+    rm "${SCRIPT_DIR}/bin/strip"
+
+    ln -s $SYSTEM_CC "${SCRIPT_DIR}/bin/cc"
+    ln -s $SYSTEM_CXX "${SCRIPT_DIR}/bin/c++"
+    ln -s $SYSTEM_LD "${SCRIPT_DIR}/bin/ld"
+    ln -s $SYSTEM_AS "${SCRIPT_DIR}/bin/as"
+    ln -s $SYSTEM_AR "${SCRIPT_DIR}/bin/ar"
+    ln -s $SYSTEM_STRIP "${SCRIPT_DIR}/bin/strip"
+
+    info "done!"
+
+    set -e
 fi

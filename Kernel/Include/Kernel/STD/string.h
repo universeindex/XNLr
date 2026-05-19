@@ -1,3 +1,5 @@
+#pragma once
+
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -9,17 +11,7 @@ extern "C"
   void* memccpy(void* restrict s1, const void* restrict s2, int c, size_t n);
   void* memmove(void* s1, const void* s2, size_t n);
   int memcmp(const void* s1, const void* s2, size_t n);
-  void* memset(void* s, int c, size_t n)
-  {
-    unsigned char* p = s;
-    while (n > 0)
-    {
-      *p = c;
-      p++;
-      n--;
-    }
-    return s;
-  };
+  void* memset(void* s, int c, size_t n);
   void* memset_explicit(void* s, int c, size_t n);
 
   // TODO
